@@ -119,7 +119,7 @@ local function optimizeInstance(obj)
 	elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") then
 		if not obj.Parent or obj.Parent.Name ~= "RelicFire" then
 			obj.Enabled = false
-			obj.Lifetime = NumberRange.new(0)
+			obj.Lifetime = obj:IsA("ParticleEmitter") and NumberRange.new(0) or 0
 		end
 	elseif obj:IsA("Beam") or obj:IsA("Fire") or obj:IsA("SpotLight") or obj:IsA("Smoke") or obj:IsA("Sparkles") then
 		obj.Enabled = false

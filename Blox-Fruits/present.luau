@@ -52,55 +52,35 @@ local function fireButton(btn)
 	end)
 end
 
-local function getMainGui()
-	return playerGui:FindFirstChild("Main (minimal)") or playerGui:FindFirstChild("Main")
-end
+if not player.Team then
+	local teamGui
+	repeat
+		task.wait(0.2)
+		teamGui = playerGui:FindFirstChild("TeamSelection")
+	until player.Team or (teamGui and teamGui.Enabled)
 
-local mainGui
-repeat
-	task.wait(0.2)
-	mainGui = getMainGui()
-until mainGui
-	and mainGui:FindFirstChild("ChooseTeam")
-	and mainGui.ChooseTeam.Visible
-	and mainGui.ChooseTeam:FindFirstChild("Container")
+	while not player.Team do
+		local currentGui = playerGui:FindFirstChild("TeamSelection")
+		if currentGui and currentGui.Enabled then
+			pcall(function()
+				local content = currentGui.ROOT.Frame.content
+				local teamButton = CONFIG.TARGET_TEAM == "Pirate"
+					and content.pirateFrame.pirate
+					or content.marineFrame.marine
 
-task.wait(1)
-
-while true do
-	task.wait()
-
-	pcall(function()
-		local currentMain = getMainGui()
-		local container = currentMain and currentMain.ChooseTeam.Container
-		if not container then
-			return
+				fireButton(teamButton)
+			end)
 		end
-
-		local teamButton = CONFIG.TARGET_TEAM == "Pirate"
-			and container.Pirates.Frame.TextButton
-			or container.Marines.Frame.TextButton
-
-		fireButton(teamButton)
 		task.wait(1)
-	end)
-
-	local m1 = playerGui:FindFirstChild("Main (minimal)")
-	local m2 = playerGui:FindFirstChild("Main")
-	if
-		(m1 and m1:FindFirstChild("ChooseTeam") and not m1.ChooseTeam.Visible)
-		or (m2 and m2:FindFirstChild("ChooseTeam") and not m2.ChooseTeam.Visible)
-	then
-		break
 	end
-end
 
-GuiService.SelectedObject = nil
+	GuiService.SelectedObject = nil
+end
 
 local character = player.Character or player.CharacterAdded:Wait()
 character:WaitForChild("HumanoidRootPart")
 
-notify("Loaded | Team: " .. CONFIG.TARGET_TEAM)
+notify("Loaded | Team: " .. player.Team.Name)
 
 local terrain = workspace:FindFirstChildOfClass("Terrain")
 local worldOrigin = workspace:WaitForChild("_WorldOrigin")

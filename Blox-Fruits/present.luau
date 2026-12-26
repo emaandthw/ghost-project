@@ -1,4 +1,12 @@
+if not game:IsLoaded() then
+	game.Loaded:Wait()
+end
+
 local Players = game:GetService("Players")
+repeat
+	task.wait()
+until Players.LocalPlayer
+
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local GuiService = game:GetService("GuiService")
@@ -50,9 +58,14 @@ end
 
 local mainGui
 repeat
-	task.wait()
+	task.wait(0.2)
 	mainGui = getMainGui()
-until mainGui and mainGui:FindFirstChild("ChooseTeam")
+until mainGui
+	and mainGui:FindFirstChild("ChooseTeam")
+	and mainGui.ChooseTeam.Visible
+	and mainGui.ChooseTeam:FindFirstChild("Container")
+
+task.wait(1)
 
 while true do
 	task.wait()
